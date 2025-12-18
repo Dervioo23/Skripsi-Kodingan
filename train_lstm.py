@@ -209,13 +209,18 @@ def train_model_for_horizon(horizon):
     # Konfigurasi hyperparameter per horizon
     lstm_units_1 = LSTM_UNITS_1
     lstm_units_2 = LSTM_UNITS_2
+    dropout_rate = DROPOUT_RATE
     patience_early = PATIENCE_EARLY_STOP
     patience_lr = PATIENCE_LR_REDUCE
+    batch_size = BATCH_SIZE
     
     if horizon == 30:
-        lstm_units_1 = 32
-        lstm_units_2 = 16
+        # H-30: Samakan arsitektur dengan H-1/H-7, tambah regularisasi
+        lstm_units_1 = 64
+        lstm_units_2 = 32
+        dropout_rate = 0.2  # Sedikit lebih tinggi untuk mencegah overfitting
         patience_early = 30
+        batch_size = 8  # Batch lebih kecil untuk gradien lebih stabil
     
     # Build model
     print(f"\nBuilding model (input shape: {input_shape})...")
@@ -223,7 +228,7 @@ def train_model_for_horizon(horizon):
         input_shape=input_shape,
         lstm_units_1=lstm_units_1,
         lstm_units_2=lstm_units_2,
-        dropout_rate=DROPOUT_RATE,
+        dropout_rate=dropout_rate,
         learning_rate=LEARNING_RATE
     )
     
@@ -247,12 +252,12 @@ def train_model_for_horizon(horizon):
     callbacks = create_callbacks(model_filepath, patience_early=patience_early, patience_lr_reduce=patience_lr)
     
     # Train
-    print(f"\nTraining (epochs={EPOCHS}, batch={BATCH_SIZE})...")
+    print(f"\nTraining (epochs={EPOCHS}, batch={batch_size})...")
     history = model.fit(
         X_train, y_train,
         validation_data=(X_val, y_val),
         epochs=EPOCHS,
-        batch_size=BATCH_SIZE,
+        batch_size=batch_size,
         callbacks=callbacks,
         verbose=1
     )
