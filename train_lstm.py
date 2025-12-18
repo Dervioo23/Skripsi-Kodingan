@@ -6,7 +6,7 @@ from datetime import datetime
 import tensorflow as tf
 from keras.models import Sequential, load_model
 from keras.layers import LSTM, Dense, Dropout, Input
-from keras.optimizers import Adam
+from keras.optimizers import AdamW
 from keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 
@@ -36,9 +36,9 @@ LEARNING_RATE = 0.001
 
 # Training parameters
 EPOCHS = 150
-BATCH_SIZE = 16
-PATIENCE_EARLY_STOP = 15
-PATIENCE_LR_REDUCE = 5
+BATCH_SIZE = 32  # Batch lebih besar untuk gradien lebih stabil
+PATIENCE_EARLY_STOP = 20
+PATIENCE_LR_REDUCE = 7
 
 # Buat folder jika belum ada
 os.makedirs(MODEL_DIR, exist_ok=True)
@@ -63,7 +63,7 @@ def load_prepared_data(horizon):
 
 
 def build_lstm_model(input_shape, lstm_units_1=64, lstm_units_2=32, 
-                     dropout_rate=0.2, learning_rate=0.001):
+                     dropout_rate=0.2, learning_rate=0.001, weight_decay=1e-5):
     """Build LSTM model architecture"""
     
     model = Sequential([
@@ -76,7 +76,8 @@ def build_lstm_model(input_shape, lstm_units_1=64, lstm_units_2=32,
         Dense(1)
     ])
     
-    optimizer = Adam(learning_rate=learning_rate)
+    # AdamW optimizer dengan weight decay untuk mencegah local minima
+    optimizer = AdamW(learning_rate=learning_rate, weight_decay=weight_decay)
     model.compile(optimizer=optimizer, loss='mse', metrics=['mae'])
     
     return model
@@ -218,9 +219,9 @@ def train_model_for_horizon(horizon):
         # H-30: Samakan arsitektur dengan H-1/H-7, tambah regularisasi
         lstm_units_1 = 64
         lstm_units_2 = 32
-        dropout_rate = 0.2  # Sedikit lebih tinggi untuk mencegah overfitting
+        dropout_rate = 0.2
         patience_early = 30
-        batch_size = 8  # Batch lebih kecil untuk gradien lebih stabil
+        batch_size = 32  # Batch besar untuk gradien stabil
     
     # Build model
     print(f"\nBuilding model (input shape: {input_shape})...")
