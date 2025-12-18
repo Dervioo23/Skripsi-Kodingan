@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Strategis Bisnis</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="sidebar">
+        <h2>Orchids Dashboard</h2>
+        <ul>
+            <li class="active" onclick="showPage('overview')">Overview</li>
+            <li onclick="showPage('analysis')">Analysis</li>
+            <li onclick="showPage('upload')">Update Data</li>
+        </ul>
+    </div>
+
+    <div class="main-content">
+        <header>
+            <h1>Strategis Business Dashboard</h1>
+            <div class="filters">
+                <select id="horizon-filter">
+                    <option value="H1">Harian (H-1)</option>
+                    <option value="H7" selected>Mingguan (H-7)</option>
+                    <option value="H30">Bulanan (H-30)</option>
+                </select>
+                <select id="category-filter">
+                    <option value="all">Semua Kategori</option>
+                </select>
+            </div>
+        </header>
+
+        <section id="kpi-container" class="kpi-grid">
+            <div class="kpi-card">
+                <h3>Prediksi Besok</h3>
+                <p id="kpi-pred-besok">-</p>
+            </div>
+            <div class="kpi-card">
+                <h3>MAPE H-7</h3>
+                <p id="kpi-mape">-</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Status Stok</h3>
+                <p id="kpi-stok" class="status-safe">-</p>
+            </div>
+            <div class="kpi-card">
+                <h3>Avg Daily Sales</h3>
+                <p id="kpi-avg">-</p>
+            </div>
+        </section>
+
+        <section class="charts-grid">
+            <div class="chart-card">
+                <h3>Tren Aktual vs Prediksi</h3>
+                <canvas id="trendChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Top 10 Produk</h3>
+                <canvas id="topProductChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Pola Mingguan</h3>
+                <canvas id="weeklyPatternChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3>Proporsi Kategori</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </section>
+
+        <section class="insights-section">
+            <div class="insight-card">
+                <h3>Rekomendasi Deposit Saldo</h3>
+                <table id="recommendation-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th>Rekomendasi</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+            <div class="insight-card alert-card">
+                <h3>Peringatan Hari Sepi</h3>
+                <ul id="alert-list"></ul>
+            </div>
+        </section>
+
+        <!-- Upload Modal -->
+        <div id="upload-modal" class="modal">
+            <div class="modal-content">
+                <span class="close" onclick="closeModal()">&times;</span>
+                <h3>Unggah Data Log Telegram</h3>
+                <form id="upload-form">
+                    <input type="file" id="logFile" accept=".json">
+                    <button type="submit">Unggah & Update</button>
+                </form>
+                <p id="upload-status"></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
