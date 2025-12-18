@@ -15,8 +15,10 @@ PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 MODEL_DIR = os.path.join(PROJECT_ROOT, 'models')
 DATA_DIR = os.path.join(PROJECT_ROOT, 'data', 'final')
 REPORT_DIR = os.path.join(PROJECT_ROOT, 'reports')
+LOG_DIR = os.path.join(PROJECT_ROOT, 'Log')
 
 os.makedirs(REPORT_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 HORIZON = 1
 
@@ -336,7 +338,7 @@ def main():
         nonzero_count = masks['nonzero'].sum()
         total = len(y_test)
         
-        print(f"""
+        summary_text = f"""
 DISTRIBUSI DATA TEST:
   - Total hari: {total}
   - Hari tanpa transaksi (zero-demand): {zero_count} ({zero_count/total*100:.1f}%)
@@ -346,7 +348,14 @@ TEMUAN PENTING:
   1. Model LSTM memiliki performa yang berbeda pada hari dengan/tanpa transaksi
   2. Evaluasi terpisah menunjukkan karakteristik error yang berbeda
   3. Informasi ini penting untuk interpretasi hasil prediksi
-        """)
+"""
+        print(summary_text)
+        
+        # Simpan ke Log
+        log_path = os.path.join(LOG_DIR, 'intermittent_evaluation_summary.txt')
+        with open(log_path, 'w', encoding='utf-8') as f:
+            f.write(summary_text)
+        print(f"[OK] Ringkasan disimpan ke: {log_path}")
         
         print("=" * 70)
         print("EVALUASI INTERMITTENT DEMAND SELESAI!")

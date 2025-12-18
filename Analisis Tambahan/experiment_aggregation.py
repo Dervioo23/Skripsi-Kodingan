@@ -20,8 +20,10 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 DATA_DIR = os.path.join(PROJECT_ROOT, 'data', 'final')
 REPORT_DIR = os.path.join(PROJECT_ROOT, 'reports')
+LOG_DIR = os.path.join(PROJECT_ROOT, 'Log')
 
 os.makedirs(REPORT_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # Agregasi periods untuk eksperimen
 AGGREGATION_PERIODS = {

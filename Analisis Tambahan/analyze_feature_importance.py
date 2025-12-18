@@ -15,6 +15,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
 MODEL_DIR = os.path.join(PROJECT_ROOT, 'models')
 REPORTS_DIR = os.path.join(PROJECT_ROOT, 'reports')
+LOG_DIR = os.path.join(PROJECT_ROOT, 'Log')
+
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # Horizon yang akan dianalisis (biasanya H-1 paling representatif)
 HORIZON = 1
@@ -121,7 +124,16 @@ def main():
         
         # Tampilkan 10 besar
         print("\nTOP 10 FITUR PALING BERPENGARUH:")
-        print(df_importance.head(10).to_string(index=False))
+        top_10_str = df_importance.head(10).to_string(index=False)
+        print(top_10_str)
+        
+        # Simpan ringkasan ke Log
+        log_path = os.path.join(LOG_DIR, 'feature_importance_summary.txt')
+        with open(log_path, 'w', encoding='utf-8') as f:
+            f.write("TOP 10 FITUR PALING BERPENGARUH (LSTM H-1)\n")
+            f.write("=" * 50 + "\n")
+            f.write(top_10_str)
+        print(f"[OK] Ringkasan disimpan ke: {log_path}")
         
         # Plot
         plot_importance(df_importance)

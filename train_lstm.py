@@ -24,6 +24,7 @@ PROJECT_ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, '..', '..'))
 # Paths
 MODEL_DIR = os.path.join(PROJECT_ROOT, 'models')
 REPORTS_DIR = os.path.join(PROJECT_ROOT, 'reports')
+LOG_DIR = os.path.join(PROJECT_ROOT, 'Log')
 
 # Multi-horizon
 HORIZONS = [1, 7, 30]
@@ -43,6 +44,7 @@ PATIENCE_LR_REDUCE = 7
 # Buat folder jika belum ada
 os.makedirs(MODEL_DIR, exist_ok=True)
 os.makedirs(REPORTS_DIR, exist_ok=True)
+os.makedirs(LOG_DIR, exist_ok=True)
 
 # ============================================================================
 # FUNGSI UTILITAS
@@ -243,7 +245,7 @@ def train_model_for_horizon(horizon):
         print(line)
     
     summary_text = "\n".join(summary_lines)
-    summary_path = os.path.join(MODEL_DIR, f'lstm_model_h{horizon}_summary.txt')
+    summary_path = os.path.join(LOG_DIR, f'lstm_model_h{horizon}_summary.txt')
     with open(summary_path, 'w', encoding='utf-8') as f:
         f.write(summary_text)
     print(f"  [OK] Saved model summary: {summary_path}")
