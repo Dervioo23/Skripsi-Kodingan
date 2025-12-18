@@ -11,9 +11,10 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error
 # ============================================================================
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-MODEL_DIR = os.path.join(SCRIPT_DIR, 'models')
-DATA_DIR = os.path.join(SCRIPT_DIR, 'data', 'final')
-REPORT_DIR = os.path.join(SCRIPT_DIR, 'reports')
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+MODEL_DIR = os.path.join(PROJECT_ROOT, 'models')
+DATA_DIR = os.path.join(PROJECT_ROOT, 'data', 'final')
+REPORT_DIR = os.path.join(PROJECT_ROOT, 'reports')
 
 os.makedirs(REPORT_DIR, exist_ok=True)
 

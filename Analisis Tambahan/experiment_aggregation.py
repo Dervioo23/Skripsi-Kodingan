@@ -17,8 +17,9 @@ warnings.filterwarnings('ignore')
 # ============================================================================
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_DIR = os.path.join(SCRIPT_DIR, 'data', 'final')
-REPORT_DIR = os.path.join(SCRIPT_DIR, 'reports')
+PROJECT_ROOT = os.path.dirname(SCRIPT_DIR)
+DATA_DIR = os.path.join(PROJECT_ROOT, 'data', 'final')
+REPORT_DIR = os.path.join(PROJECT_ROOT, 'reports')
 
 os.makedirs(REPORT_DIR, exist_ok=True)
 
