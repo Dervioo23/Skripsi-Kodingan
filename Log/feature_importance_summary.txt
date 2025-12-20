@@ -1,0 +1,13 @@
+TOP 10 FITUR PALING BERPENGARUH (LSTM H-1)
+==================================================
+                Feature  Importance
+                day_sin    0.001402
+                day_cos    0.000825
+                dom_cos    0.000574
+                dom_sin    0.000542
+              month_sin    0.000377
+              month_cos    0.000371
+ Jumlah_Transaksi_lag_3    0.000285
+           day_of_month    0.000259
+Jumlah_Transaksi_diff_1    0.000242
+             is_weekend    0.000142
