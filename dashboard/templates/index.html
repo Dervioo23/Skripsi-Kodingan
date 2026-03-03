@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fastbiller DSS - Decision Support Dashboard</title>
+    <meta name="description" content="Dashboard prediksi & pengambilan keputusan bisnis produk digital Fastbiller">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <span class="logo-icon">📊</span>
+                <div class="logo-text">
+                    <h1>Fastbiller</h1>
+                    <span>Decision Support Dashboard</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="last-updated" id="lastUpdated">
+                    <span class="update-icon">🔄</span>
+                    <span id="updateTime">Loading...</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- ============================================ -->
+        <!-- SECTION 1: Executive Summary (KPI Cards) -->
+        <!-- ============================================ -->
+        <section class="section" id="section-summary">
+            <div class="section-header">
+                <h2>📈 Executive Summary</h2>
+                <p class="section-subtitle">Ringkasan prediksi transaksi berdasarkan evaluasi test set</p>
+            </div>
+
+            <div class="kpi-grid">
+                <div class="kpi-card kpi-primary">
+                    <div class="kpi-icon">🎯</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Prediksi Terakhir H-1 (Test Set)</span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiH1">--</span>
+                            <span class="kpi-unit">transaksi</span>
+                        </div>
+                        <div class="kpi-trend" id="kpiH1Trend">
+                            <span class="trend-icon">--</span>
+                            <span class="trend-value">-- vs aktual terakhir</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-secondary">
+                    <div class="kpi-icon">📅</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Rata-rata Prediksi H-7 (Test Set)</span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiH7">--</span>
+                            <span class="kpi-unit">rata-rata/hari</span>
+                        </div>
+                        <div class="kpi-meta">
+                            <span id="kpiH7Total">Total: -- transaksi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-tertiary">
+                    <div class="kpi-icon">📆</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Rata-rata Prediksi H-30 (Test Set)</span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiH30">--</span>
+                            <span class="kpi-unit">rata-rata/hari</span>
+                        </div>
+                        <div class="kpi-meta">
+                            <span id="kpiH30Total">Total: -- transaksi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="kpi-card kpi-accent">
+                    <div class="kpi-icon">✅</div>
+                    <div class="kpi-content">
+                        <span class="kpi-label">Akurasi Model</span>
+                        <div class="kpi-value-row">
+                            <span class="kpi-value" id="kpiAccuracy">--</span>
+                            <span class="kpi-unit">%</span>
+                        </div>
+                        <div class="kpi-meta">
+                            <span id="kpiMape">MAPE: --%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- SECTION 2: Forecast & Actual Chart -->
+        <!-- ============================================ -->
+        <section class="section" id="section-forecast">
+            <div class="section-header">
+                <h2>📊 Forecast vs Aktual</h2>
+                <p class="section-subtitle">Perbandingan prediksi dengan data aktual pada test set</p>
+            </div>
+
+            <!-- Horizon Toggle -->
+            <div class="horizon-toggle">
+                <button class="toggle-btn active" data-horizon="1">H-1 (Harian)</button>
+                <button class="toggle-btn" data-horizon="7">H-7 (Mingguan)</button>
+                <button class="toggle-btn" data-horizon="30">H-30 (Bulanan)</button>
+            </div>
+
+            <div class="chart-container chart-large">
+                <canvas id="forecastChart"></canvas>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- SECTION 3: Decision Support System -->
+        <!-- ============================================ -->
+        <section class="section" id="decisionSupport">
+            <div class="section-header">
+                <h2>🎯 Sistem Pengambilan Keputusan <span class="horizon-badge" id="horizonBadge">Operasional - Harian</span></h2>
+                <p class="section-subtitle">Rekomendasi aksi bisnis berdasarkan prediksi dan analisis data</p>
+            </div>
+
+            <!-- Confidence Indicator -->
+            <div class="confidence-bar" id="confidenceBar">
+                <div class="confidence-header">
+                    <span class="confidence-label">Confidence Level</span>
+                    <span class="confidence-value" id="confidenceValue">--</span>
+                </div>
+                <div class="confidence-track">
+                    <div class="confidence-fill" id="confidenceFill" style="width: 0%"></div>
+                </div>
+                <div class="confidence-detail" id="confidenceDetail">Akurasi: --% | MAPE: --%</div>
+            </div>
+
+            <!-- Decision Summary Box -->
+            <div id="decisionSummary" class="decision-summary">
+                <div class="decision-summary-box">
+                    <p class="summary-text">Pilih horizon (H-1, H-7, atau H-30) untuk melihat rekomendasi keputusan.</p>
+                    <div class="metrics-row">
+                        <span class="metric">📊 Akurasi: --%</span>
+                        <span class="metric">📈 Tren: --%</span>
+                        <span class="metric">📉 Std: ±--</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alerts-grid">
+                <!-- Alerts -->
+                <div class="alerts-column">
+                    <h3 class="column-title">⚠️ Status & Alerts</h3>
+                    <div class="alerts-list" id="alertsList">
+                        <div class="alert-skeleton"></div>
+                        <div class="alert-skeleton"></div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="alerts-column">
+                    <h3 class="column-title">💡 Rekomendasi Aksi</h3>
+                    <div class="recommendations-list" id="recommendationsList">
+                        <div class="alert-skeleton"></div>
+                        <div class="alert-skeleton"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- SECTION 4: Category Intelligence -->
+        <!-- ============================================ -->
+        <section class="section" id="section-category-intel">
+            <div class="section-header">
+                <h2>🧠 Category Intelligence</h2>
+                <p class="section-subtitle">Analisis & rekomendasi per kategori produk berdasarkan tren data</p>
+            </div>
+
+            <!-- Category Summary Cards -->
+            <div class="category-summary-row" id="categorySummaryRow">
+                <div class="cat-summary-card cat-rising">
+                    <div class="cat-summary-icon">📈</div>
+                    <div class="cat-summary-value" id="catRisingCount">0</div>
+                    <div class="cat-summary-label">Kategori Naik</div>
+                </div>
+                <div class="cat-summary-card cat-stable">
+                    <div class="cat-summary-icon">➡️</div>
+                    <div class="cat-summary-value" id="catStableCount">0</div>
+                    <div class="cat-summary-label">Kategori Stabil</div>
+                </div>
+                <div class="cat-summary-card cat-declining">
+                    <div class="cat-summary-icon">📉</div>
+                    <div class="cat-summary-value" id="catDecliningCount">0</div>
+                    <div class="cat-summary-label">Kategori Turun</div>
+                </div>
+                <div class="cat-summary-card cat-intermittent">
+                    <div class="cat-summary-icon">⚡</div>
+                    <div class="cat-summary-value" id="catIntermittentCount">0</div>
+                    <div class="cat-summary-label">Intermittent</div>
+                </div>
+            </div>
+
+            <!-- Category Recommendation Cards -->
+            <div class="category-recs-grid" id="categoryRecsGrid">
+                <div class="alert-skeleton"></div>
+                <div class="alert-skeleton"></div>
+            </div>
+        </section>
+
+        <!-- ============================================ -->
+        <!-- SECTION 5: Patterns & Breakdown -->
+        <!-- ============================================ -->
+        <section class="section" id="section-patterns">
+            <div class="section-header">
+                <h2>📅 Pola & Breakdown</h2>
+                <p class="section-subtitle">Analisis pola mingguan, bulanan, dan kategori produk</p>
+            </div>
+
+            <div class="patterns-grid patterns-grid-3">
+                <div class="pattern-card">
+                    <h3 class="card-title">Pola Mingguan</h3>
+                    <div class="chart-container">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pattern-card">
+                    <h3 class="card-title">Pola Bulanan</h3>
+                    <div class="chart-container">
+                        <canvas id="monthlyChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="pattern-card">
+                    <h3 class="card-title">Top 5 Kategori Produk</h3>
+                    <div class="chart-container">
+                        <canvas id="categoriesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>Fastbiller Decision Support Dashboard &copy; 2026 | Powered by LSTM Multi-Horizon Model</p>
+    </footer>
+
+    <!-- Custom JS -->
+    <script src="/static/js/dashboard.js"></script>
+</body>
+
+</html>

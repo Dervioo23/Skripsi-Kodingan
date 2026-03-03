@@ -14,8 +14,8 @@ from openpyxl.utils import get_column_letter
 # ============================================================================
 
 # File input dan output (relative to project root)
-INPUT_FILE = 'C:/Kodingan Skripsi2/data/raw/result.json'
-OUTPUT_FILE = 'C:/Kodingan Skripsi2/data/processed/transaksi_final.xlsx'
+INPUT_FILE = 'C:/Kodingan Skripsi2/data/raw/result2.json'
+OUTPUT_FILE = 'C:/Kodingan Skripsi2/data/processed/transaksi_final2.xlsx'
 # Kode produk yang DIPERTAHANKAN (Produk Digital)
 KODE_DIPERTAHANKAN = {
     # Pulsa
